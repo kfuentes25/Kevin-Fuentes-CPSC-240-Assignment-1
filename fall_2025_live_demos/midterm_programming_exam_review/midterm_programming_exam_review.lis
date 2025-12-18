@@ -1,0 +1,462 @@
+     1                                  ; Program Name: "". This program demonstrates.  Copyright (C) 2025  Dianella Sy
+     2                                  
+     3                                  ; This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License  
+     4                                  ; version 3 as published by the Free Software Foundation.                                                                    
+     5                                  ; This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied         
+     6                                  ; warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.      
+     7                                  ; A copy of the GNU General Public License v3 is available here: <https://www.gnu.org/licenses/>.
+     8                                  
+     9                                  ; Author Information:
+    10                                  ; Name: 
+    11                                  ; CWID:
+    12                                  ; Section: CPSC 240-#
+    13                                  ; Email: @csu.fullerton.edu
+    14                                  
+    15                                  ; Program Information:
+    16                                  ; Name:
+    17                                  ; Languages:
+    18                                  ; Start Date:
+    19                                  ; Completion Date:
+    20                                  
+    21                                  ; Program's Purpose:
+    22                                  ; The "" will teach.
+    23                                  
+    24                                  ; Project Information:
+    25                                  ; Files: 
+    26                                  ; Developing Computer: 
+    27                                  ; Status:
+    28                                  
+    29                                  ; Translator Information:
+    30                                  ; Linux:
+    31                                  
+    32                                  
+    33                                  ; Declaration Section
+    34                                  %include "math.inc" ; Contains macros
+    35                              <1> ; This is an include file for the program Midterm Programming Exam Review
+    36                              <1> 
+    37                              <1> ; Macro computes the area of a right triangle using float numbers
+    38                              <1> %macro area_of_a_triangle 3
+    39                              <1>    ; %1 = length of side 1 as qword float
+    40                              <1>    ; %2 = length of side 2 as qword float
+    41                              <1>    ; %3 = computed area
+    42                              <1>    movsd xmm12, %1
+    43                              <1>    mulsd xmm12, %2
+    44                              <1>    mov rbx, 2
+    45                              <1>    cvtsi2sd xmm11, rbx
+    46                              <1>    divsd xmm12, xmm11
+    47                              <1>    movsd %3, xmm12 
+    48                              <1> %endmacro
+    49                              <1> 
+    50                              <1> 
+    51                              <1> ; Macro computes the third angle of a right trangle
+    52                              <1> %macro third_angle 3
+    53                              <1>    ; %1 = 180.0
+    54                              <1>    ; %2 = first angle of the triangle
+    55                              <1>    ; %3 = second angle of the triangle
+    56                              <1>    movsd xmm15, %1
+    57                              <1>    subsd xmm15, %2
+    58                              <1>    subsd xmm15, %3
+    59                              <1>    movsd %1, xmm15
+    60                              <1> %endmacro
+    61                              <1> 
+    62                              <1> 
+    63                              <1> ; Macro backs up all registers except GPRs to an array specified in parameter %1
+    64                              <1> %macro backup_components 1
+    65                              <1>    mov rax, 7
+    66                              <1>    mov rdx, 0
+    67                              <1>    xsave [%1]
+    68                              <1> %endmacro
+    69                              <1> 
+    70                              <1> 
+    71                              <1> ; Macro that backs up all the GPRs
+    72                              <1> %macro create_activation_record 0    
+    73                              <1>    push rbp
+    74                              <1>    mov rbp, rsp
+    75                              <1>    push rbx
+    76                              <1>    push rcx
+    77                              <1>    push rdx
+    78                              <1>    push rdi
+    79                              <1>    push rsi
+    80                              <1>    push r8
+    81                              <1>    push r9
+    82                              <1>    push r10
+    83                              <1>    push r11
+    84                              <1>    push r12
+    85                              <1>    push r13
+    86                              <1>    push r14
+    87                              <1>    push r15
+    88                              <1>    pushf
+    89                              <1> %endmacro
+    90                              <1> 
+    91                              <1> 
+    92                              <1> ; Macro restore_components
+    93                              <1> %macro restore_components 1
+    94                              <1>    mov rax, 7
+    95                              <1>    mov rdx, 0
+    96                              <1>    xrstor [%1]
+    97                              <1> %endmacro
+    98                              <1> 
+    99                              <1> 
+   100                              <1> ; Macro that deletes activation record 
+   101                              <1> %macro delete_activation_record 0
+   102                              <1> popf
+   103                              <1> pop r15
+   104                              <1> pop r14
+   105                              <1> pop r13
+   106                              <1> pop r12
+   107                              <1> pop r11
+   108                              <1> pop r10
+   109                              <1> pop r9
+   110                              <1> pop r8
+   111                              <1> pop rsi
+   112                              <1> pop rdi
+   113                              <1> pop rdx
+   114                              <1> pop rcx
+   115                              <1> pop rbx
+   116                              <1> pop rbp
+   117                              <1> %endmacro
+    35                                  extern scanf
+    36                                  extern fgets
+    37                                  extern printf
+    38                                  extern stdin
+    39                                  global midterm_programming_exam_review
+    40                                  
+    41                                  
+    42                                  ; segment .data is where initalized data is declared
+    43                                  segment .data
+    44                                  
+    45                                  
+    46                                  ; New line and float
+    47 00000000 0A00                    new_line db 10, 0
+    48 00000002 256C6600                double_float db "%lf", 0
+    49                                  
+    50                                  
+    51                                  ; Area of the triangle
+    52 00000006 456E74657220746865-     prompt_side_one db "Enter the length of the first side of the triangle as a floating point number: ", 0
+    52 0000000F 206C656E677468206F-
+    52 00000018 662074686520666972-
+    52 00000021 73742073696465206F-
+    52 0000002A 662074686520747269-
+    52 00000033 616E676C6520617320-
+    52 0000003C 6120666C6F6174696E-
+    52 00000045 6720706F696E74206E-
+    52 0000004E 756D6265723A2000   
+    53 00000056 456E74657220746865-     prompt_side_two db "Enter the length of the second side of the triangle as a floating point number: ", 0
+    53 0000005F 206C656E677468206F-
+    53 00000068 662074686520736563-
+    53 00000071 6F6E64207369646520-
+    53 0000007A 6F6620746865207472-
+    53 00000083 69616E676C65206173-
+    53 0000008C 206120666C6F617469-
+    53 00000095 6E6720706F696E7420-
+    53 0000009E 6E756D6265723A2000 
+    54 000000A7 5468616E6B20796F75-     confirm_sides db "Thank you. You entered two sides: %1.5lf and %1.5lf.", 10, 0
+    54 000000B0 2E20596F7520656E74-
+    54 000000B9 657265642074776F20-
+    54 000000C2 73696465733A202531-
+    54 000000CB 2E356C6620616E6420-
+    54 000000D4 25312E356C662E0A00 
+    55 000000DD 546865206172656120-     area_of_triangle db "The area of the triangle via the macro is %lf", 10, 0
+    55 000000E6 6F6620746865207472-
+    55 000000EF 69616E676C65207669-
+    55 000000F8 6120746865206D6163-
+    55 00000101 726F20697320256C66-
+    55 0000010A 0A00               
+    56                                  
+    57                                  
+    58                                  ; Third angle of the triangle
+    59 0000010C 000000000080664000-     one_hundred_eighty dq 180.0, 0
+    59 00000115 00000000000000     
+    60 0000011C 456E74657220746865-     prompt_angle_one db "Enter the first angle as a floating point number: ", 0
+    60 00000125 20666972737420616E-
+    60 0000012E 676C65206173206120-
+    60 00000137 666C6F6174696E6720-
+    60 00000140 706F696E74206E756D-
+    60 00000149 6265723A2000       
+    61 0000014F 456E74657220746865-     prompt_angle_two db "Enter the second angle as a floating point number: ", 0
+    61 00000158 207365636F6E642061-
+    61 00000161 6E676C652061732061-
+    61 0000016A 20666C6F6174696E67-
+    61 00000173 20706F696E74206E75-
+    61 0000017C 6D6265723A2000     
+    62 00000183 5468616E6B20796F75-     confirm_angles db "Thank you. You entered two angles: %1.10lf and %1.10lf.", 10, 0
+    62 0000018C 2E20596F7520656E74-
+    62 00000195 657265642074776F20-
+    62 0000019E 616E676C65733A2025-
+    62 000001A7 312E31306C6620616E-
+    62 000001B0 642025312E31306C66-
+    62 000001B9 2E0A00             
+    63 000001BC 546865207468697264-     third_angle_message db "The third angle via the macro is %lf", 10, 0
+    63 000001C5 20616E676C65207669-
+    63 000001CE 6120746865206D6163-
+    63 000001D7 726F20697320256C66-
+    63 000001E0 0A00               
+    64                                  
+    65                                  
+    66                                  ; Flip one bit
+    67 000001E2 54686520696E746567-     integer db "The integer in r12 is %ld", 10, 0
+    67 000001EB 657220696E20723132-
+    67 000001F4 20697320256C640A00 
+    68                                  
+    69                                  
+    70                                  
+    71                                  
+    72                                  
+    73                                  ; segment .bss is where uninitialized data is declared 
+    74                                  segment .bss
+    75                                  align 64               ; 64-byte alignment is necessary for xsav and xrstor to operate
+    76 00000000 <res 340h>              mainstorage resb 832
+    77                                  
+    78                                  
+    79                                  
+    80                                  
+    81                                  
+    82                                  ; segment .text is the code 
+    83                                  segment .text
+    84                                  
+    85                                  midterm_programming_exam_review:
+    86                                  
+    87                                  ; Macro backs up the GPRs
+    88                                  create_activation_record
+    73 00000000 55                  <1>  push rbp
+    74 00000001 4889E5              <1>  mov rbp, rsp
+    75 00000004 53                  <1>  push rbx
+    76 00000005 51                  <1>  push rcx
+    77 00000006 52                  <1>  push rdx
+    78 00000007 57                  <1>  push rdi
+    79 00000008 56                  <1>  push rsi
+    80 00000009 4150                <1>  push r8
+    81 0000000B 4151                <1>  push r9
+    82 0000000D 4152                <1>  push r10
+    83 0000000F 4153                <1>  push r11
+    84 00000011 4154                <1>  push r12
+    85 00000013 4155                <1>  push r13
+    86 00000015 4156                <1>  push r14
+    87 00000017 4157                <1>  push r15
+    88 00000019 9C                  <1>  pushf
+    89                                  
+    90                                  ; Macro to backup the 3 state components including xmms
+    91                                  backup_components mainstorage	; Backup all 3 components
+    65 0000001A B807000000          <1>  mov rax, 7
+    66 0000001F BA00000000          <1>  mov rdx, 0
+    67 00000024 0FAE2425[00000000]  <1>  xsave [%1]
+    92                                  
+    93                                  
+    94                                  ; Output a newline
+    95 0000002C B800000000              mov  rax, 0
+    96 00000031 48BF-                   mov  rdi, new_line
+    96 00000033 [0000000000000000] 
+    97 0000003B E8(00000000)            call printf
+    98                                  
+    99                                  
+   100                                  ; ---------- GROUP 1 ----------
+   101                                  ; Prompt the user to input the length of the first side of the triangle as a floating point number
+   102 00000040 B800000000              mov rax, 0
+   103 00000045 48BF-                   mov rdi, prompt_side_one
+   103 00000047 [0600000000000000] 
+   104 0000004F E8(00000000)            call printf
+   105                                  
+   106                                  
+   107                                  ; Input the length of the first side of the triangle
+   108 00000054 B801000000              mov rax, 1
+   109 00000059 48BF-                   mov rdi, double_float 
+   109 0000005B [0200000000000000] 
+   110 00000063 4889E6                  mov rsi, rsp
+   111 00000066 E8(00000000)            call scanf
+   112 0000006B F2440F101424            movsd xmm10, [rsp]
+   113                                  
+   114                                  ; Prompt the user to input the length of the second side of the triangle as a floating point numbers
+   115                                  
+   116 00000071 B800000000              mov rax, 0
+   117 00000076 48BF-                   mov rdi, prompt_side_two
+   117 00000078 [5600000000000000] 
+   118 00000080 E8(00000000)            call printf
+   119                                  
+   120                                  ; Input the length of the second side of the triangle
+   121                                  
+   122 00000085 B801000000              mov rax, 1
+   123 0000008A 48BF-                   mov rdi, double_float 
+   123 0000008C [0200000000000000] 
+   124 00000094 4889E6                  mov rsi, rsp
+   125 00000097 E8(00000000)            call scanf
+   126 0000009C F2440F101C24            movsd xmm11, [rsp]
+   127                                  
+   128                                  ; Output the length of the two sides of the triangle the user inputted
+   129                                  
+   130 000000A2 B802000000              mov rax, 2
+   131 000000A7 48BF-                   mov rdi, confirm_sides
+   131 000000A9 [A700000000000000] 
+   132 000000B1 F2410F10C2              movsd xmm0, xmm10
+   133 000000B6 F2410F10CB              movsd xmm1, xmm11
+   134 000000BB E8(00000000)            call printf
+   135                                  
+   136                                  ; Call macro to do the computation of area of the triangle
+   137                                  ; xmm10 = length of side1
+   138                                  ; xmm11 = length of side2
+   139                                  ; xmm12 = register that will receive the computed area from the macro
+   140                                  area_of_a_triangle xmm10, xmm11, xmm12
+    39                              <1> 
+    40                              <1> 
+    41                              <1> 
+    42 000000C0 F2450F10E2          <1>  movsd xmm12, %1
+    43 000000C5 F2450F59E3          <1>  mulsd xmm12, %2
+    44 000000CA BB02000000          <1>  mov rbx, 2
+    45 000000CF F24C0F2ADB          <1>  cvtsi2sd xmm11, rbx
+    46 000000D4 F2450F5EE3          <1>  divsd xmm12, xmm11
+    47 000000D9 F2450F10E4          <1>  movsd %3, xmm12
+   141                                  
+   142                                  
+   143                                  ; Output the value in xmm12 as verification that the macro <area_of_a_triangle> really performs correctly
+   144                                  
+   145 000000DE B801000000              mov rax, 1
+   146 000000E3 48BF-                   mov rdi, area_of_triangle
+   146 000000E5 [DD00000000000000] 
+   147 000000ED F2410F10C4              movsd xmm0, xmm12
+   148 000000F2 E8(00000000)            call printf
+   149                                  
+   150                                  ; Output a newline
+   151 000000F7 B800000000              mov  rax, 0
+   152 000000FC 48BF-                   mov  rdi, new_line
+   152 000000FE [0000000000000000] 
+   153 00000106 E8(00000000)            call printf
+   154                                  
+   155                                  
+   156                                  
+   157                                  ; ---------- GROUP 2 ----------
+   158                                  ; Prompt the user to input the first angle of the triangle
+   159 0000010B B800000000              mov rax, 0
+   160 00000110 48BF-                   mov rdi, prompt_angle_one
+   160 00000112 [1C01000000000000] 
+   161 0000011A E8(00000000)            call printf
+   162                                  
+   163                                  ; Input the first angle of the triangle
+   164 0000011F B801000000              mov rax, 1
+   165 00000124 48BF-                   mov rdi, double_float
+   165 00000126 [0200000000000000] 
+   166 0000012E 4889E6                  mov rsi, rsp
+   167 00000131 E8(00000000)            call scanf
+   168 00000136 F2440F101424            movsd xmm10, [rsp]
+   169                                  
+   170                                  ; Prompt the user to input the second angle of the triangle
+   171 0000013C B800000000              mov rax, 0
+   172 00000141 48BF-                   mov rdi, prompt_angle_two
+   172 00000143 [4F01000000000000] 
+   173 0000014B E8(00000000)            call printf
+   174                                  
+   175                                  ; Input the second angle of the triangle
+   176                                  
+   177 00000150 B801000000              mov rax, 1
+   178 00000155 48BF-                   mov rdi, double_float
+   178 00000157 [0200000000000000] 
+   179 0000015F 4889E6                  mov rsi, rsp
+   180 00000162 E8(00000000)            call scanf
+   181 00000167 F2440F101C24            movsd xmm11, [rsp]
+   182                                  
+   183                                  ; Output the two angles of the triangle the user inputted
+   184                                  
+   185 0000016D B802000000              mov rax, 2
+   186 00000172 48BF-                   mov rdi, confirm_angles
+   186 00000174 [8301000000000000] 
+   187 0000017C F2410F10C2              movsd xmm0, xmm10
+   188 00000181 F2410F10CB              movsd xmm1, xmm11
+   189 00000186 E8(00000000)            call printf
+   190                                  
+   191                                  ; Move 180.0 to xmm7
+   192                                  
+   193 0000018B BBB4000000              mov rbx, 180
+   194 00000190 F2480F2AFB              cvtsi2sd xmm7, rbx
+   195                                  
+   196                                  ; Call macro to find the third angle of the triangle
+   197                                  ; xmm7 = 180.0
+   198                                  ; xmm9 = first angle
+   199                                  ; xmm8 = second angle
+   200                                  third_angle xmm7, xmm10, xmm11
+    53                              <1> 
+    54                              <1> 
+    55                              <1> 
+    56 00000195 F2440F10FF          <1>  movsd xmm15, %1
+    57 0000019A F2450F5CFA          <1>  subsd xmm15, %2
+    58 0000019F F2450F5CFB          <1>  subsd xmm15, %3
+    59 000001A4 F2410F10FF          <1>  movsd %1, xmm15
+   201                                  
+   202                                  
+   203                                  ; Output the value in xmm7 as verification that the macro <third_angle> really performs correctly
+   204 000001A9 B800000000              mov rax, 0
+   205 000001AE 48BF-                   mov rdi, third_angle_message
+   205 000001B0 [BC01000000000000] 
+   206 000001B8 F20F10C7                movsd xmm0, xmm7
+   207 000001BC E8(00000000)            call printf
+   208                                  
+   209                                  
+   210                                  ; ---------- GROUP 3 ----------
+   211                                  ; Output a newline
+   212 000001C1 B800000000              mov  rax, 0
+   213 000001C6 48BF-                   mov  rdi, new_line
+   213 000001C8 [0000000000000000] 
+   214 000001D0 E8(00000000)            call printf
+   215                                  
+   216                                  
+   217                                  ; Set 5 equal to r12, which equals 00000000.....0000101
+   218 000001D5 41BC05000000            mov r12, 5
+   219                                  
+   220                                  ; Print "The integer in r12 is 5"
+   221                                  
+   222 000001DB B800000000              mov rax, 0
+   223 000001E0 48BF-                   mov rdi, integer
+   223 000001E2 [E201000000000000] 
+   224 000001EA 4C89E6                  mov rsi, r12
+   225 000001ED E8(00000000)            call printf
+   226                                  
+   227                                  ; In the next lines of code, We are going to make the 1 in the third position from the right perform a flip 1 to 0!
+   228                                  
+   229                                  
+   230                                  ; Set 4 equal to rbx, which equals 00000000.....0000000100 (single 1 in position 3)
+   231                                  
+   232 000001F2 BB04000000              mov rbx, 4
+   233                                  
+   234                                  ; Flip the third bit from the right, so r12 changes to 00000000.....000001   
+   235                                  
+   236 000001F7 4931DC                  xor r12, rbx
+   237                                  ;0101 cmp 0100
+   238                                  ; Print "The integer in r12 is 1"
+   239 000001FA B800000000              mov rax, 0
+   240 000001FF 48BF-                   mov rdi, integer
+   240 00000201 [E201000000000000] 
+   241 00000209 4C89E6                  mov rsi, r12
+   242 0000020C E8(00000000)            call printf
+   243                                  
+   244                                  
+   245                                  ; Move the area of the triangle to the rsp (register stack pointer)
+   246 00000211 F2440F112424            movsd [rsp], xmm12
+   247                                  
+   248                                  
+   249                                  ; Restore state component values by activating a macro
+   250                                  restore_components mainstorage      ; Reverses the action of a former macro
+    94 00000217 B807000000          <1>  mov rax, 7
+    95 0000021C BA00000000          <1>  mov rdx, 0
+    96 00000221 0FAE2C25[00000000]  <1>  xrstor [%1]
+   251                                  
+   252                                  
+   253                                  ; Send the area of the triangle to the driver, main.cpp
+   254 00000229 F20F100424              movsd xmm0, [rsp]
+   255                                  
+   256                                  
+   257                                  ; Restore original values to general registers
+   258                                  delete_activation_record    
+   102 0000022E 9D                  <1> popf
+   103 0000022F 415F                <1> pop r15
+   104 00000231 415E                <1> pop r14
+   105 00000233 415D                <1> pop r13
+   106 00000235 415C                <1> pop r12
+   107 00000237 415B                <1> pop r11
+   108 00000239 415A                <1> pop r10
+   109 0000023B 4159                <1> pop r9
+   110 0000023D 4158                <1> pop r8
+   111 0000023F 5E                  <1> pop rsi
+   112 00000240 5F                  <1> pop rdi
+   113 00000241 5A                  <1> pop rdx
+   114 00000242 59                  <1> pop rcx
+   115 00000243 5B                  <1> pop rbx
+   116 00000244 5D                  <1> pop rbp
+   259                                  
+   260 00000245 C3                      ret
